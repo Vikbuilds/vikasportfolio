@@ -1,0 +1,27 @@
+{
+  "introText": "I create, build, and ship fast. As an indie Builder, I turn ideas into real products by leveraging modern AI and technical intuition to bring concepts from zero to one. When I'm not building stuff, I keep my mind sharp through classical pursuits and constant exploration.",
+  "contactText": "Always open to interesting conversations about startups, AI, and building cool things.",
+  "email": "vikasacharyaaa@gmail.com",
+  "storyParagraphs": [
+    {
+      "id": "intro",
+      "text": "Honestly, I’ve just always loved making things."
+    },
+    {
+      "id": "origins",
+      "text": "I started out studying [[Bachelors in Computer Applications|https://aibmckm.in|/aibmc.png]], but I quickly realized that staring at textbooks wasn’t going to cut it. I learned way faster by actually getting my hands dirty - building random things, breaking them, figuring out why they broke, and putting stuff out on the internet for real people to use."
+    },
+    {
+      "id": "startups",
+      "text": "Over the last few years, my focus has been deeply rooted in the startup ecosystem. I launched [[WelBe|https://www.linkedin.com/company/welbecare/|/welbe.png]], a mental health startup, which taught me the hard realities of building something from scratch. Later on, I built digital marketplaces to help startups trade and liquidate dead assets (though it didn't work out as planned!). Along the way, making it to the top 15 at the **IIM Bangalore Business Mastermind** was a cool validation that I actually knew what I was doing when it came to business strategy and execution."
+    },
+    {
+      "id": "community",
+      "text": "Somewhere in the middle of all this, I noticed something that bothered me - my college had zero culture around building things. No mentors, no hackathons, just textbooks and exams. I could see where that was heading: talented people finishing four years having built nothing, while people at bigger colleges had all of it handed to them. So I started [[Builtby.BCA|https://builtbybca.club|/builtbybca.png]] - brought in industry mentors, ran hackathons and technical sprints, built the ecosystem that should've existed already. It's still running today, and it's proof that where you studied has very little to do with what you're capable of building."
+    },
+    {
+      "id": "conclusion",
+      "text": "I also like writing about the messy parts of this journey - what works, what totally fails, and what I'm figuring out along the way. At the core of it all, I try to **live by design, not by default**. When I'm away from the screen, I'm usually keeping my mind sharp with classical stuff or just exploring."
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+[
+  {
+    "id": "obs-1",
+    "content": "Shipped the first observation log directly into the portfolio. Small, unfiltered notes on building, thinking, and noticing.",
+    "pinned": true,
+    "visibility": "public",
+    "createdAt": "2026-12-06T02:30:00.000Z"
+  },
+  {
+    "id": "obs-2",
+    "content": "The best interfaces feel invisible — you only notice them when something is missing or slightly off-rhythm.",
+    "pinned": false,
+    "visibility": "public",
+    "createdAt": "2026-12-04T18:15:00.000Z"
+  }
+]

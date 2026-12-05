@@ -17,6 +17,7 @@ import {
 const navLinks = [
   { label: "Home", href: "/", id: "/" },
   { label: "Work", href: "/#work", id: "/#work" },
+  { label: "Obs", href: "/observations", id: "/observations" },
   { label: "Writings", href: "/#writings", id: "/#writings" },
   { label: "Visuals", href: "/visuals", id: "/visuals" },
   { label: "Fav", href: "/favorites", id: "/favorites" },
@@ -44,6 +45,8 @@ const NavLinksGroup = memo(function NavLinksGroup() {
     if (pathname !== "/") {
       if (pathname.startsWith("/writings") || pathname.startsWith("/blog")) {
         setActiveTab("/#writings");
+      } else if (pathname.startsWith("/observations")) {
+        setActiveTab("/observations");
       } else if (pathname.startsWith("/visuals")) {
         setActiveTab("/visuals");
       } else if (pathname.startsWith("/favorites")) {

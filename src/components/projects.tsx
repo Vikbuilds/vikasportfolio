@@ -4,7 +4,8 @@ import React from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { ExternalLink } from "lucide-react";
-import { projects } from "@/data/projects";
+import { projects as defaultProjects } from "@/data/projects";
+import type { ProjectItem } from "@/lib/content-store";
 import { SoftwareAppJsonLd } from "@/components/json-ld";
 
 function getDomain(url?: string) {
@@ -17,7 +18,8 @@ function getDomain(url?: string) {
   }
 }
 
-export function Projects() {
+export function Projects({ items }: { items?: ProjectItem[] }) {
+  const projects = items && items.length > 0 ? items : defaultProjects;
   return (
     <section id="work" className="space-y-4 scroll-mt-24">
       {/* Software Application JSON-LD Schemas for pSEO & GEO */}

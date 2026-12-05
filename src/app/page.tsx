@@ -4,11 +4,25 @@ import { About } from "@/components/about";
 import { Socials } from "@/components/socials";
 import { Projects } from "@/components/projects";
 import { GitHubGraph } from "@/components/github-graph";
+import { ObservationsPreview } from "@/components/observations-preview";
 import { Blogs } from "@/components/blogs";
 import { Footer } from "@/components/footer";
 import { ProgressiveBlur } from "@/components/ui/progressive-blur";
+import { readContent } from "@/lib/content-store";
 
-export default function Home() {
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  const [aboutContent, projects, allObservations] = await Promise.all([
+    readContent("about"),
+    readContent("projects"),
+    readContent("observations"),
+  ]);
+
+  const publicObservations = allObservations.filter(
+    (item) => item.visibility === "public"
+  );
+
   return (
     <>
       <Navbar />
@@ -17,7 +31,7 @@ export default function Home() {
           {/* Hero + About + Socials form the intro block */}
           <div className="space-y-5">
             <Hero />
-            <About />
+            <About content={aboutContent} />
             <Socials />
           </div>
 
@@ -25,10 +39,16 @@ export default function Home() {
           <hr className="border-dashed border-border/15" />
 
           {/* Projects */}
-          <Projects />
+          <Projects items={projects} />
 
           {/* GitHub Contributions */}
           <GitHubGraph />
+
+          {/* Separator */}
+          <hr className="border-dashed border-border/15" />
+
+          {/* Observations */}
+          <ObservationsPreview items={publicObservations} />
 
           {/* Separator */}
           <hr className="border-dashed border-border/15" />

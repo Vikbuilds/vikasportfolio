@@ -1,9 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isAdminAuthenticated } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
-  const isDebug = req.nextUrl.searchParams.get("debug") === "1" || req.nextUrl.searchParams.get("debug") === "true";
+  const wantsDebug =
+    req.nextUrl.searchParams.get("debug") === "1" ||
+    req.nextUrl.searchParams.get("debug") === "true";
+  const isDebug = wantsDebug ? await isAdminAuthenticated() : false;
   const BASE_VISITS = Number(process.env.NEXT_PUBLIC_BASE_VISITS) || 8144;
 
   const accessToken = process.env.VERCEL_ACCESS_TOKEN?.trim().replace(/^["']|["']$/g, "");

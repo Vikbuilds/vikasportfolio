@@ -1,0 +1,20 @@
+[
+  {
+    "title": "craked.dev",
+    "description": "Calculate your Cracked Score from public GitHub shipping velocity & builder impact",
+    "thumbnail": "/projects/craked.png",
+    "icon": "/projects/craked.png",
+    "liveUrl": "https://craked.dev",
+    "techStack": ["Next.js", "TypeScript", "Tailwind CSS", "GitHub API"],
+    "status": "live"
+  },
+  {
+    "title": "poloro.xyz",
+    "description": "Polaroid-style instant camera & vintage film photo creator",
+    "thumbnail": "/projects/poloro.png",
+    "icon": "/projects/poloro.png",
+    "liveUrl": "https://poloro.xyz",
+    "techStack": ["React", "TypeScript", "Tailwind CSS", "Canvas API"],
+    "status": "live"
+  }
+]

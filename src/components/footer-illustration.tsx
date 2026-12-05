@@ -43,10 +43,11 @@ export function FooterIllustration() {
   const shouldReduceMotion = useReducedMotion();
   const [paws, setPaws] = useState<PawPop[]>([]);
 
-  // Passcode Modal State
-  const [isPasscodeModalOpen, setIsPasscodeModalOpen] = useState(false);
+  // Admin Studio Modal State
+  const [isAdminModalOpen, setIsAdminModalOpen] = useState(false);
   const [modalPassword, setModalPassword] = useState("");
   const [modalError, setModalError] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleKidduClick = (e?: React.MouseEvent | React.KeyboardEvent) => {
     if (e && "key" in e) {
@@ -61,16 +62,32 @@ export function FooterIllustration() {
     setPaws((prev) => prev.filter((p) => p.id !== id));
   };
 
-  const handlePasscodeSubmit = (e: React.FormEvent) => {
+  const handleAdminSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const normalizedInput = modalPassword.trim().toLowerCase().replace(/\s+/g, " ");
-    if (normalizedInput === "kridha") {
-      sessionStorage.setItem("private_space_unlocked", "true");
-      setIsPasscodeModalOpen(false);
-      router.push("/private");
-    } else {
+    if (!modalPassword.trim() || isSubmitting) return;
+
+    setIsSubmitting(true);
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: modalPassword }),
+      });
+
+      if (res.ok) {
+        setIsAdminModalOpen(false);
+        setModalPassword("");
+        router.push("/admin");
+        router.refresh();
+      } else {
+        setModalError(true);
+        setTimeout(() => setModalError(false), 2000);
+      }
+    } catch {
       setModalError(true);
       setTimeout(() => setModalError(false), 2000);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -314,7 +331,7 @@ export function FooterIllustration() {
               </TooltipContent>
             </Tooltip>
 
-            {/* Table Drawer Hotspot — Vikas's Private Space Trigger */}
+            {/* Table Drawer Hotspot — Admin Studio Trigger */}
             <Tooltip>
               <TooltipTrigger
                 style={{
@@ -323,8 +340,8 @@ export function FooterIllustration() {
                   width: "28%",
                   height: "16%",
                 }}
-                onClick={() => setIsPasscodeModalOpen(true)}
-                aria-label="Vikas's Private Space"
+                onClick={() => setIsAdminModalOpen(true)}
+                aria-label="Admin Studio"
                 className="absolute z-20 cursor-pointer bg-transparent border-0 outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 group"
               >
                 <div className="w-full h-full bg-transparent" />
@@ -336,7 +353,7 @@ export function FooterIllustration() {
               >
                 <div className="flex items-center gap-1.5 font-medium text-xs text-foreground">
                   <Lock size={12} className="text-muted-foreground" />
-                  <span>Vikas&apos;s Private Space</span>
+                  <span>Admin Studio</span>
                 </div>
               </TooltipContent>
             </Tooltip>
@@ -392,80 +409,84 @@ export function FooterIllustration() {
           </div>
         </div>
 
-        {/* Passcode Prompt Modal */}
+        {/* Admin Studio Passcode Modal */}
         <AnimatePresence>
-          {isPasscodeModalOpen && (
+          {isAdminModalOpen && (
             <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 select-none">
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                onClick={() => setIsPasscodeModalOpen(false)}
+                onClick={() => setIsAdminModalOpen(false)}
                 className="absolute inset-0 bg-background/80 backdrop-blur-md"
               />
 
               <motion.div
-                initial={{ opacity: 0, scale: 0.95, y: 8 }}
+                initial={{ opacity: 0, scale: 0.96, y: 6 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.95, y: 8 }}
-                transition={{ duration: 0.2 }}
-                className="relative z-10 w-full max-w-sm overflow-hidden rounded-3xl border border-border/60 bg-popover/95 p-6 shadow-2xl backdrop-blur-md space-y-4"
+                exit={{ opacity: 0, scale: 0.96, y: 6 }}
+                transition={{ duration: 0.18 }}
+                className="relative z-10 w-full max-w-xs overflow-hidden rounded-2xl border border-border/60 bg-background/95 p-5 shadow-2xl backdrop-blur-md space-y-4"
               >
                 <button
-                  onClick={() => setIsPasscodeModalOpen(false)}
-                  className="absolute top-3.5 right-3.5 flex h-7 w-7 items-center justify-center rounded-full bg-muted/40 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                  type="button"
+                  onClick={() => setIsAdminModalOpen(false)}
+                  aria-label="Close"
+                  className="absolute top-3.5 right-3.5 flex h-6 w-6 items-center justify-center rounded-full text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                 >
                   <X size={14} />
                 </button>
 
-                <div className="space-y-1">
+                <div className="space-y-0.5">
                   <div className="flex items-center gap-1.5 text-foreground font-semibold text-sm">
-                    <Lock size={15} />
-                    <span>Vikas&apos;s Private Space</span>
+                    <Lock size={13} />
+                    <span>Admin Studio</span>
                   </div>
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    Enter password to enter.
+                  <p className="text-xs text-muted-foreground">
+                    Enter admin password.
                   </p>
                 </div>
 
                 <motion.form
-                  onSubmit={handlePasscodeSubmit}
+                  onSubmit={handleAdminSubmit}
                   animate={modalError ? { x: [-8, 8, -6, 6, -3, 3, 0] } : {}}
                   transition={{ duration: 0.3 }}
                   className="space-y-3"
                 >
                   <div className="relative flex items-center">
                     <KeyRound
-                      size={14}
-                      className="absolute left-3 text-muted-foreground/60 pointer-events-none"
+                      size={13}
+                      className="absolute left-0 text-muted-foreground/60 pointer-events-none"
                     />
                     <input
                       type="password"
-                      placeholder="Enter password..."
+                      placeholder="Password"
                       value={modalPassword}
                       onChange={(e) => {
                         setModalPassword(e.target.value);
                         if (modalError) setModalError(false);
                       }}
+                      autoComplete="current-password"
                       autoFocus
-                      className={`w-full rounded-xl border ${
+                      className={`w-full border-b ${
                         modalError
-                          ? "border-red-500/80 bg-red-500/10 focus:border-red-500"
-                          : "border-border/60 bg-muted/20 focus:border-border focus:bg-background"
-                      } pl-9 pr-3 py-1.5 text-xs text-foreground placeholder:text-muted-foreground/50 focus:outline-none transition-all duration-200`}
+                          ? "border-red-500/80"
+                          : "border-border/60 focus:border-foreground"
+                      } bg-transparent pl-5 pr-2 py-1.5 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none transition-colors`}
                     />
                   </div>
 
                   <button
                     type="submit"
-                    className="w-full rounded-xl bg-foreground text-background py-1.5 text-xs font-semibold hover:opacity-90 transition-opacity shadow-xs cursor-pointer"
+                    disabled={isSubmitting || !modalPassword.trim()}
+                    className="w-full rounded-lg bg-foreground text-background py-1.5 text-xs font-medium hover:opacity-90 disabled:opacity-40 transition-opacity cursor-pointer"
                   >
-                    Unlock & Open Space
+                    {isSubmitting ? "Verifying..." : "Unlock"}
                   </button>
                 </motion.form>
 
                 {modalError && (
-                  <p className="text-[11px] text-red-500 font-medium text-center">
+                  <p className="text-[11px] text-red-500 text-center">
                     Incorrect password.
                   </p>
                 )}
