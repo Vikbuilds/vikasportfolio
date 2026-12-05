@@ -75,6 +75,7 @@ const FavoriteRow = React.memo(function FavoriteRow({
                   fill
                   className="object-cover object-top"
                   sizes="256px"
+                  unoptimized={previewImg.startsWith("http")}
                   priority
                 />
               ) : (
@@ -99,6 +100,7 @@ const FavoriteRow = React.memo(function FavoriteRow({
               height={24}
               className="h-full w-full object-cover"
               onError={() => setImageError(true)}
+              unoptimized={item.icon.startsWith("http")}
               priority
             />
           ) : item.coverImage ? (
@@ -108,6 +110,7 @@ const FavoriteRow = React.memo(function FavoriteRow({
               width={24}
               height={24}
               className="h-full w-full object-cover"
+              unoptimized={item.coverImage.startsWith("http")}
               priority
             />
           ) : item.category === "Books" ? (
@@ -157,13 +160,6 @@ function FavoritesContent({ items }: { items: FavoriteItem[] }) {
     categories.includes(initialCategory as (typeof categories)[number]) ? initialCategory : "All Time"
   );
   const [hoveredId, setHoveredId] = useState<string | null>(null);
-
-  useEffect(() => {
-    const cat = searchParams?.get("category");
-    if (cat && categories.includes(cat as (typeof categories)[number])) {
-      setSelectedCategory(cat);
-    }
-  }, [searchParams]);
 
   const filteredFavorites = useMemo(() => {
     return items.filter((item) => {

@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff, Pin, Plus, Trash2, Pencil, Check, X, Lock } from "lucide-react";
+import { Eye, EyeOff, Pin, Trash2, Pencil, Check, X, Lock } from "lucide-react";
 import type {
   AboutContent,
   FavoriteCategory,
@@ -145,6 +145,11 @@ export function AdminStudio({
   const [about, setAbout] = useState<AboutContent>(initialAbout);
   const [projects, setProjects] = useState<ProjectItem[]>(initialProjects);
   const [favorites, setFavorites] = useState<FavoriteItem[]>(initialFavorites);
+  const [projectUrlInput, setProjectUrlInput] = useState("");
+  const [favoriteUrlInput, setFavoriteUrlInput] = useState("");
+  const [favoriteCategoryInput, setFavoriteCategoryInput] =
+    useState<FavoriteCategory>("Tools");
+  const [fetchingUrl, setFetchingUrl] = useState(false);
 
   const notify = (type: "ok" | "err", text: string) => {
     setStatusMsg({ type, text });
@@ -245,6 +250,88 @@ export function AdminStudio({
       notify("err", err instanceof Error ? err.message : "Save failed");
     } finally {
       setSaving(false);
+    }
+  };
+
+  const fetchLinkMetadata = async (url: string) => {
+    const res = await fetch("/api/admin/fetch-meta", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Could not fetch link metadata");
+    return data as {
+      title: string;
+      description: string;
+      domain: string;
+      url: string;
+      author?: string;
+      icon?: string;
+      ogImage?: string;
+    };
+  };
+
+  const handleAddProjectFromUrl = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!projectUrlInput.trim() || fetchingUrl) return;
+    setFetchingUrl(true);
+    try {
+      const meta = await fetchLinkMetadata(projectUrlInput);
+      const next: ProjectItem[] = [
+        {
+          title: meta.title || meta.domain,
+          description: meta.description || "",
+          thumbnail: meta.icon || meta.ogImage || "/projects/craked.png",
+          icon: meta.icon || meta.ogImage || "/projects/craked.png",
+          liveUrl: meta.url,
+          techStack: [],
+          status: "live",
+        },
+        ...projects,
+      ];
+      setProjects(next);
+      setProjectUrlInput("");
+      notify("ok", `Fetched ${meta.domain}. Click Save Projects to publish.`);
+    } catch (err) {
+      notify("err", err instanceof Error ? err.message : "Fetch failed");
+    } finally {
+      setFetchingUrl(false);
+    }
+  };
+
+  const handleAddFavoriteFromUrl = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!favoriteUrlInput.trim() || fetchingUrl) return;
+    setFetchingUrl(true);
+    try {
+      const meta = await fetchLinkMetadata(favoriteUrlInput);
+      const slug = (meta.title || meta.domain)
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "");
+      const next: FavoriteItem[] = [
+        {
+          id: `${slug || "fav"}-${Date.now().toString(36)}`,
+          title: meta.title || meta.domain,
+          author: meta.author,
+          description: meta.description || "",
+          domain: meta.domain,
+          url: meta.url,
+          category: favoriteCategoryInput,
+          icon: meta.icon,
+          ogImage: meta.ogImage,
+          coverImage: meta.ogImage,
+        },
+        ...favorites,
+      ];
+      setFavorites(next);
+      setFavoriteUrlInput("");
+      notify("ok", `Fetched ${meta.domain}. Click Save Favorites to publish.`);
+    } catch (err) {
+      notify("err", err instanceof Error ? err.message : "Fetch failed");
+    } finally {
+      setFetchingUrl(false);
     }
   };
 
@@ -558,31 +645,22 @@ export function AdminStudio({
       {/* TAB 3: PROJECTS */}
       {activeTab === "projects" && (
         <section className="space-y-6">
-          <div className="flex items-center justify-between">
-            <span className="font-mono text-[11px] text-muted-foreground/70">
-              {projects.length} projects
-            </span>
+          <form onSubmit={handleAddProjectFromUrl} className="flex items-center gap-3">
+            <input
+              type="text"
+              value={projectUrlInput}
+              onChange={(e) => setProjectUrlInput(e.target.value)}
+              placeholder="Paste project link (e.g. craked.dev)..."
+              className="flex-1 border-b border-border/40 bg-transparent py-1.5 text-base sm:text-sm text-foreground placeholder:text-muted-foreground/40 focus:border-foreground/60 focus:outline-none"
+            />
             <button
-              type="button"
-              onClick={() =>
-                setProjects([
-                  {
-                    title: "new-project",
-                    description: "",
-                    thumbnail: "/projects/craked.png",
-                    icon: "/projects/craked.png",
-                    liveUrl: "https://",
-                    techStack: ["Next.js", "TypeScript"],
-                    status: "live",
-                  },
-                  ...projects,
-                ])
-              }
-              className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
+              type="submit"
+              disabled={fetchingUrl || !projectUrlInput.trim()}
+              className="shrink-0 rounded-lg bg-foreground px-3 py-1.5 text-xs font-medium text-background hover:opacity-90 disabled:opacity-40 cursor-pointer"
             >
-              <Plus size={12} /> add
+              {fetchingUrl ? "Fetching..." : "Add"}
             </button>
-          </div>
+          </form>
 
           <div className="divide-y divide-border/25">
             {projects.map((proj, idx) => (
@@ -668,30 +746,35 @@ export function AdminStudio({
       {/* TAB 4: FAVORITES */}
       {activeTab === "favorites" && (
         <section className="space-y-6">
-          <div className="flex items-center justify-between">
-            <span className="font-mono text-[11px] text-muted-foreground/70">
-              {favorites.length} items
-            </span>
-            <button
-              type="button"
-              onClick={() =>
-                setFavorites([
-                  {
-                    id: `fav-${Date.now()}`,
-                    title: "New Favorite",
-                    description: "",
-                    domain: "",
-                    url: "https://",
-                    category: "Tools",
-                  },
-                  ...favorites,
-                ])
+          <form onSubmit={handleAddFavoriteFromUrl} className="flex items-center gap-2.5">
+            <input
+              type="text"
+              value={favoriteUrlInput}
+              onChange={(e) => setFavoriteUrlInput(e.target.value)}
+              placeholder="Paste favorite link..."
+              className="flex-1 min-w-0 border-b border-border/40 bg-transparent py-1.5 text-base sm:text-sm text-foreground placeholder:text-muted-foreground/40 focus:border-foreground/60 focus:outline-none"
+            />
+            <select
+              value={favoriteCategoryInput}
+              onChange={(e) =>
+                setFavoriteCategoryInput(e.target.value as FavoriteCategory)
               }
-              className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground cursor-pointer"
+              className="bg-background font-mono text-[11px] text-muted-foreground focus:outline-none"
             >
-              <Plus size={12} /> add
+              {FAVORITE_CATEGORIES.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+            <button
+              type="submit"
+              disabled={fetchingUrl || !favoriteUrlInput.trim()}
+              className="shrink-0 rounded-lg bg-foreground px-3 py-1.5 text-xs font-medium text-background hover:opacity-90 disabled:opacity-40 cursor-pointer"
+            >
+              {fetchingUrl ? "Fetching..." : "Add"}
             </button>
-          </div>
+          </form>
 
           <div className="divide-y divide-border/25">
             {favorites.map((fav, idx) => (
