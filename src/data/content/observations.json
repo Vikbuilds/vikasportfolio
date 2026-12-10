@@ -1,10 +1,11 @@
 [
   {
     "id": "obs-1",
-    "content": "Shipped the first observation log directly into the portfolio. Small, unfiltered notes on building, thinking, and noticing.",
+    "content": "A kid was standing barefoot on the beach with a cricket bat, swinging at the incoming waves and splashing water everywhere as if they were cricket balls.",
     "pinned": true,
     "visibility": "public",
-    "createdAt": "2026-12-06T02:30:00.000Z"
+    "createdAt": "2026-12-06T02:30:00.000Z",
+    "updatedAt": "2026-12-10T12:49:00.513Z"
   },
   {
     "id": "obs-2",
