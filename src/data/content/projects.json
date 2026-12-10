@@ -1,11 +1,25 @@
 [
   {
+    "title": "Plibo - Create and Browse Playbooks",
+    "description": "Transform guides into action with structured playbooks.",
+    "thumbnail": "https://www.plibo.xyz/favicon.png",
+    "icon": "https://www.plibo.xyz/favicon.png",
+    "liveUrl": "https://www.plibo.xyz/",
+    "techStack": [],
+    "status": "live"
+  },
+  {
     "title": "craked.dev",
     "description": "Calculate your Cracked Score from public GitHub shipping velocity & builder impact",
     "thumbnail": "/projects/craked.png",
     "icon": "/projects/craked.png",
-    "liveUrl": "https://craked.dev",
-    "techStack": ["Next.js", "TypeScript", "Tailwind CSS", "GitHub API"],
+    "liveUrl": "https://craked.dev/",
+    "techStack": [
+      "Next.js",
+      "TypeScript",
+      "Tailwind CSS",
+      "GitHub API"
+    ],
     "status": "live"
   },
   {
@@ -13,8 +27,13 @@
     "description": "Polaroid-style instant camera & vintage film photo creator",
     "thumbnail": "/projects/poloro.png",
     "icon": "/projects/poloro.png",
-    "liveUrl": "https://poloro.xyz",
-    "techStack": ["React", "TypeScript", "Tailwind CSS", "Canvas API"],
+    "liveUrl": "https://poloro.xyz/",
+    "techStack": [
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "Canvas API"
+    ],
     "status": "live"
   }
 ]
